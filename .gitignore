@@ -100,3 +100,8 @@ htmlcov/
 # Build artifacts
 *.tar.gz
 *.zip
+
+# Local SageMaker job-tracking state
+.active_jobs
+.current_job
+.finetune_jobs

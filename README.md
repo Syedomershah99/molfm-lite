@@ -17,7 +17,7 @@ A context-aware multi-modal molecular foundation model that jointly learns from 
 - **Multi-modal learning**: Combines 1D sequences, 2D graphs, and 3D structures
 - **Conformer ensemble attention**: Captures molecular flexibility with Boltzmann-weighted attention
 - **Context conditioning**: Accounts for experimental conditions (assay type, cell line)
-- **Efficient training**: Achieves strong results with ~$150 AWS credits
+- **Modest compute**: the full pipeline in the paper (pre-training, fine-tuning, ablations, baseline re-runs) took about 90 GPU-hours on a single NVIDIA T4, about $47 on AWS spot instances (paper, Table 7)
 - **Uncertainty quantification**: MC Dropout for reliable confidence estimation
 
 ## Architecture
@@ -136,25 +136,24 @@ molfm-lite/
 │   ├── evaluate.py          # Evaluation script
 │   ├── download_data.py     # Data download script
 │   └── train_sagemaker.py   # SageMaker training launcher
-├── paper/
-│   └── paper_draft.md       # Research paper draft
-├── blog/
-│   └── aws_blog_post.md     # AWS blog post
+├── paper/                   # LaTeX source of the arXiv paper
 └── requirements.txt
 ```
 
 ## Results
 
-### MoleculeNet Benchmarks (State-of-the-Art)
+### MoleculeNet Benchmarks
 
-| Dataset | Task | Metric | MolFM-Lite | Previous SOTA | Improvement |
-|---------|------|--------|------------|---------------|-------------|
-| BBBP | Blood-Brain Barrier | AUC | **0.956 ± 0.001** | 0.894 | +6.9% |
-| BACE | Beta-secretase Inhibition | AUC | **0.902 ± 0.006** | 0.878 | +2.7% |
-| Tox21 | Toxicity (12 tasks) | AUC | **0.848 ± 0.002** | 0.795 | +6.7% |
-| Lipophilicity | Solubility | RMSE | **0.570 ± 0.002** | 0.631 | -9.7% |
+Numbers below are from the paper ([arXiv:2602.22405](https://arxiv.org/abs/2602.22405), Table 1). MolFM-Lite results are mean ± std over 3 seeds on scaffold splits (80/10/10).
 
-*Note: For RMSE, lower is better. For AUC, higher is better.*
+| Dataset | Metric | MolFM-Lite | Best re-run baseline (same splits) | Uni-Mol (published) |
+|---------|--------|------------|------------------------------------|---------------------|
+| BBBP | ROC-AUC (higher is better) | **0.956 ± 0.001** | 0.894 (GROVER) | 0.916 |
+| BACE | ROC-AUC (higher is better) | **0.902 ± 0.006** | 0.878 (GROVER) | 0.885 |
+| Tox21 | ROC-AUC (higher is better) | **0.848 ± 0.002** | 0.803 (GEM) | 0.812 |
+| Lipophilicity | RMSE (lower is better) | **0.570 ± 0.002** | 0.612 (GEM) | 0.603 |
+
+*Note: Uni-Mol numbers are the figures published in the Uni-Mol paper under its own scaffold protocol, so that comparison is not on identical splits. See the paper for details.*
 
 ### Ablation Studies
 
@@ -170,13 +169,21 @@ molfm-lite/
 
 ## AWS Cost Breakdown
 
+From the paper (Table 7). AWS SageMaker ml.g4dn.xlarge (NVIDIA T4), spot pricing $0.526/hr.
+
 | Phase | GPU Hours | Cost |
 |-------|-----------|------|
-| Fine-tuning (4 datasets x 3 seeds) | ~6 | ~$5 |
-| Debugging and iterations | ~15 | ~$11 |
-| **Total** | **~21** | **~$16** |
+| Pre-training (ZINC250K, 30 epochs) | 8.0 | $4.21 |
+| Fine-tuning BBBP (3 seeds) | 3.0 | $1.58 |
+| Fine-tuning BACE (3 seeds) | 3.0 | $1.58 |
+| Fine-tuning Tox21 (3 seeds) | 4.5 | $2.37 |
+| Fine-tuning Lipophilicity (3 seeds) | 3.0 | $1.58 |
+| Ablation studies | 40.0 | $21.04 |
+| Hyperparameter tuning | 8.0 | $4.21 |
+| Baseline re-evaluation | 20.0 | $10.52 |
+| **Total** | **~90** | **~$47** |
 
-**Under $20 for state-of-the-art results!** (Training from scratch, no pretraining required)
+The model is pre-trained on ZINC250K (about 250K molecules) before fine-tuning.
 
 ## Configuration
 
@@ -229,4 +236,5 @@ MIT License - see [LICENSE](LICENSE) for details.
 - **Email**: syedomer@buffalo.edu
 - **GitHub**: [@Syedomershah99](https://github.com/Syedomershah99)
 - **Hugging Face**: [OmerShah](https://huggingface.co/OmerShah)
+- **ORCID**: [0009-0006-2463-2610](https://orcid.org/0009-0006-2463-2610)
 - **Affiliation**: University at Buffalo

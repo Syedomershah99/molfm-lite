@@ -31,7 +31,7 @@ def submit_job(dataset):
     estimator = PyTorch(
         entry_point="sagemaker_entry.py",
         source_dir=".",
-        role="arn:aws:iam::529964558252:role/MolFMLiteSageMakerRole",
+        role=os.environ["SAGEMAKER_ROLE_ARN"],  # set in .env, see .env.example
         sagemaker_session=sagemaker_session,
         instance_count=1,
         instance_type="ml.g4dn.xlarge",
